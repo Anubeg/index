@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Valentine 💘</title>
+  <style>
+    body {
+      height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Comic Sans MS', cursive;
+      background: linear-gradient(135deg, #ffb3b3, #ffd6cc);
+      text-align: center;
+    }
+
+    h1 {
+      color: white;
+      font-size: 3rem;
+      margin-top: -100px;
+      margin-bottom: 10px;
+      animation: heartbeat 4.8s infinite;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% {
+        transform: scale(1);
+      }
+      25% {
+        transform: scale(1.1);
+      }
+      50% {
+        transform: scale(1);
+      }
+      75% {
+        transform: scale(1.15);
+      }
+    }
+
+    #message {
+      color: white;
+      font-size: 2.5rem;
+      min-height: 60px;
+      margin-bottom: 20px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .buttons {
+      position: relative;
+      height: 80px;
+      width: auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    button {
+      padding: 30px 60px;
+      font-size: 2rem;
+      border: none;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+      position: relative;
+      z-index: 1;
+      line-height: 1.5;
+    }
+
+    #yes {
+      background: #ef4444;
+      color: white;
+    }
+
+    #no {
+      background: #d79718;
+      color: white;
+      position: fixed;
+      z-index: 2;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* ===== Animations ===== */
+
+    /* Button shake */
+    .shake {
+      animation: shake 0.1s;
+    }
+
+    @keyframes shake {
+      0% {
+        transform: translateX(0);
+      }
+      25% {
+        transform: translateX(-6px);
+      }
+      50% {
+        transform: translateX(6px);
+      }
+      75% {
+        transform: translateX(-6px);
+      }
+      100% {
+        transform: translateX(0);
+      }
+    }
+
+    /* YES slow zoom */
+    .yes-zoom {
+      animation: zoomIn 1.2s forwards;
+    }
+
+    @keyframes zoomIn {
+      from {
+        transform: scale(1);
+      }
+      to {
+        transform: scale(2);
+      }
+    }
+
+    /* YES explode */
+    .yes-explode {
+      animation: explode 1.6s forwards;
+    }
+
+    @keyframes explode {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* Screen shake synced with heartbeat */
+    .screen-shake {
+      animation: screenShake 0.2s infinite;
+    }
+
+    @keyframes screenShake {
+      0% {
+        transform: translate(0);
+      }
+      25% {
+        transform: translate(-8px, 0);
+      }
+      50% {
+        transform: translate(8px, 0);
+      }
+      75% {
+        transform: translate(-8px, 0);
+      }
+      100% {
+        transform: translate(0);
+      }
+    }
+
+    /* Heart confetti */
+    .heart {
+      position: fixed;
+      top: -10px;
+      font-size: 20px;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Fullscreen ending */
+    #fullscreen {
+      position: fixed;
+      inset: 0;
+      background: black;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+
+    #fullscreen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body>
+  <h1>Will you be My Valentine, Aanchal? 💖</h1>
+  <div id="message"></div>
+  <div class="buttons">
+    <button id="yes">Yes 💖</button>
+    <button id="no">No 😏</button>
+  </div>
+  <audio id="heartbeat" src="https://assets.mixkit.co/sfx/preview/mixkit-heartbeat-fast-485.mp3"></audio>
+
+  <script>
+    const yesBtn = document.getElementById("yes");
+    const noBtn = document.getElementById("no");
+    const message = document.getElementById("message");
+    const heartbeat = document.getElementById("heartbeat");
+    const texts = [
+      "Think again",
+      "you are hurting me?",
+      "Enough... I am crying now!! 😭"
+    ];
+    let count = 0;
+    let yesScale = 1;
+    let noScale = 1;
+    let isNoFixed = true;
+
+    // Typing effect
+    let typingInterval = null;
+    function typeText(text, speed = 60) {
+      if (typingInterval) clearInterval(typingInterval);
+      message.innerText = "";
+      let i = 0;
+      typingInterval = setInterval(() => {
+        if (i < text.length) {
+          message.innerText += text[i];
+          i++;
+        } else {
+          clearInterval(typingInterval);
+        }
+      }, speed);
+    }
+
+    // Initialize no button position
+    noBtn.style.right = "100px";
+    noBtn.style.top = "50%";
+    noBtn.style.transform = `translateY(-50%) scale(${noScale})`;
+
+    /* NO logic - Move on click */
+    function moveNo() {
+      noBtn.classList.add("shake");
+      setTimeout(() => noBtn.classList.remove("shake"), 400);
+      const moveRange = 200;
+      noBtn.style.right = "auto";
+      noBtn.style.left = Math.random() * (window.innerWidth - 200) + "px";
+      noBtn.style.top = Math.random() * (window.innerHeight - 100) + "px";
+      noBtn.style.transform = `scale(${Math.max(noScale, 0.3)})`;
+    }
+
+    // Continuously move no button while preserving scale
+    setInterval(() => {
+      noBtn.style.right = "auto";
+      noBtn.style.left = Math.random() * (window.innerWidth - 200) + "px";
+      noBtn.style.top = Math.random() * (window.innerHeight - 100) + "px";
+      noBtn.style.transform = `scale(${Math.max(noScale, 0.3)})`;
+    }, 1550);
+
+    /* NO button click only */
+    noBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+
+      // Screen shake when clicking no
+      document.body.classList.add("screen-shake");
+      setTimeout(() => document.body.classList.remove("screen-shake"), 400);
+
+      if (count < texts.length) {
+        noBtn.innerText = texts[count];
+        count++;
+
+        // Check if this was the last message - just return, don't auto-hide
+        if (count === texts.length) {
+          return;
+        }
+
+        // Increase yes button size and decrease no button size
+        yesScale += 0.15;
+        noScale -= 0.1;
+        yesBtn.style.transform = `scale(${yesScale})`;
+        noBtn.style.transform = `scale(${Math.max(noScale, 0.3)})`;
+      }
+
+      // If we've shown all messages, hide the button on next click
+      if (count === texts.length) {
+        noBtn.classList.add("hidden");
+        yesBtn.classList.add("yes-zoom");
+        return;
+      }
+
+      moveNo();
+    });
+
+    /* YES FINAL */
+    yesBtn.addEventListener("click", () => {
+      heartbeat.play();
+
+      // Hide no button immediately
+      noBtn.classList.add("hidden");
+
+      // Mobile vibration
+      if (navigator.vibrate) {
+        navigator.vibrate([200, 100, 200, 100, 400]);
+      }
+
+      // Grow huge
+      yesBtn.style.transform = "scale(6)";
+      yesBtn.style.transition = "transform 0.8s ease-in-out";
+
+      setTimeout(() => {
+        yesBtn.classList.add("yes-explode");
+      }, 800);
+
+      // Screen shake synced to heartbeat
+      document.body.classList.add("screen-shake");
+      setTimeout(() => document.body.classList.remove("screen-shake"), 1200);
+
+      // Heart confetti
+      for (let i = 0; i < 120; i++) {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.innerText = "❤️";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.animationDuration = 2 + Math.random() * 1 + "s";
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 4000);
+      }
+      // Type the message in the yes button
+      let buttonText = "";
+      const messageText = "Come closer… 👀❤️";
+      let charIndex = 0;
+      const buttonTypingInterval = setInterval(() => {
+        if (charIndex < messageText.length) {
+          buttonText += messageText[charIndex];
+          yesBtn.innerText = buttonText;
+          charIndex++;
+        } else {
+          clearInterval(buttonTypingInterval);
+        }
+      }, 120);
+
+      setTimeout(() => {
+        document.body.innerHTML = `<div id="fullscreen"><img src="https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif"></div>`;
+      }, 3600);
+    });
+  </script>
+</body>
+</html>
